@@ -1,4 +1,4 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 4ca03bd438de45d6871390f3dd765aeb082bc43dd5669f4798042c68bf54c29a -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 3fbe79fbcbf54ef43555046b671ebb538e99e92b93255057062026c09620cb02 -->
 
 # gd-pocketbase
 
@@ -48,7 +48,7 @@ See `LICENSE`.
 
 ## Contributor checks
 
-Install [mise](https://mise.jdx.dev/), then prepare the pinned cookbook and SDKs:
+Install Mise, then run the declared tasks. [Mise installation](https://mise.jdx.dev/)
 
 ```sh
 mise run setup
@@ -56,8 +56,6 @@ mise run build
 mise run test
 ```
 
-`mise run help` lists the available commands. `mise.toml` pins SDK versions; `cookbook.toml` declares package inputs and native tests. Shared recipes come from the exact `nicodes/cookbook` revision in the generated `mise.toml` task block. Engine and template downloads are checksum verified.
+Setup installs the locked Godot editor and verifies the reviewed Web export templates. Build packages the closed add-on payload with its script UIDs, verifies the ZIP, and exports the Web fixture. Tests check the current source, runner failure controls, and the installed editor lifecycle against that build.
 
-`mise run build` packages the addon, validates its closed file manifest and checksums, and prepares any declared native export fixtures. `mise run test` runs all declared source, security and behavioral groups against the current source and prebuilt package. Individual groups are available as `mise run test:lint`, `mise run test:unit`, `mise run test:security`, and the integration or browser groups listed by `mise run help`. Tests do not prepare dependencies or rebuild the addon. Build and test receipts stay in `.artifacts/verification`.
-
-`mise run fmt` formats owned GDScript. `mise run clean` removes declared generated outputs while preserving source and retained data. This package has no application development service.
+Use `mise run test:lint`, `mise run test:unit`, `mise run test:integration`, or `mise run test:security` for a focused check. `mise run fmt` formats GDScript. `mise run clean` removes declared generated outputs. `mise run help` lists the available commands.

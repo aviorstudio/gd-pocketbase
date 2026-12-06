@@ -6,7 +6,11 @@ ZIP_PATH=${1:-"$ROOT_DIR/dist/@aviorstudio_gd-pocketbase.zip"}
 GODOT=${GODOT_BIN:-godot}
 FIXTURE=$(mktemp -d)
 trap 'rm -rf "$FIXTURE"' EXIT
+export XDG_CONFIG_HOME="$FIXTURE/config"
+export XDG_DATA_HOME="$FIXTURE/data"
 ADDON_DIR="$FIXTURE/addons/@aviorstudio_gd-pocketbase"
+verify_archive() { (cd "$ROOT_DIR" && akros package --verify-addon "$ZIP_PATH" --script-uids true "$@"); }
+verify_archive
 mkdir -p "$ADDON_DIR"
 unzip -q "$ZIP_PATH" -d "$ADDON_DIR"
 
@@ -34,8 +38,7 @@ run_editor
 run_editor
 
 cp "$ROOT_DIR/tests/packaged_smoke.gd" "$FIXTURE/packaged_smoke.gd"
-python3 "${TOOLS_ROOT:?Run mise run setup}/helpers/godot-test.py" \
-    --project "$FIXTURE" --program "$FIXTURE/packaged_smoke.gd" --timeout 30 \
+akros godot test --project "$FIXTURE" --script "$FIXTURE/packaged_smoke.gd" --timeout 30 \
     --sentinel-regex '^TEST_SENTINEL:packaged_smoke\.gd:([1-9][0-9]*)$'
 
 # Disable and restart twice. The addon owns no autoload or consumer setting.
@@ -56,9 +59,7 @@ if grep -Eq '^\[autoload\]|@aviorstudio_gd-pocketbase' "$FIXTURE/project.godot";
     exit 1
 fi
 
-python3 "${TOOLS_ROOT:?Run mise run setup}/helpers/addon-package.py" verify \
-    --archive "$ZIP_PATH" --manifest "$ROOT_DIR/package.files" \
-    --source "$ROOT_DIR/addon" --installed "$ADDON_DIR" --script-uids
+verify_archive --installed "$ADDON_DIR"
 
 TREE_SHA=$(cd "$ADDON_DIR" && find . -type f -print0 | sort -z | \
     xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
